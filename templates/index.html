@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Emotion-Based Music Recommendation System Using Fuzzy Logic{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="hero-bg-art" aria-hidden="true">
+    <img src="{{ url_for('static', filename='images/music_wave_bg.svg') }}" alt="" />
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="pulse-dot"></span>
+      Soft Computing &middot; Mamdani Fuzzy Inference Engine
+    </div>
+    <h1 class="hero-title">
+      EMOTION-BASED MUSIC RECOMMENDATION SYSTEM
+      <span class="gradient-text">USING FUZZY LOGIC</span>
+    </h1>
+    <p class="hero-subtitle">
+      Human emotions are nuanced, overlapping, and rarely binary. Instead of rigid thresholds,
+      our intelligent system models six emotional dimensions with <strong>scikit-fuzzy</strong>
+      membership functions and fuzzy IF-THEN rules to decode your mood and curate the perfect soundtrack.
+    </p>
+
+    <div class="hero-actions">
+      <a href="{{ url_for('emotion_input') }}" class="btn btn-primary btn-lg">
+        <span>Start Recommendation</span>
+        <span class="btn-arrow">&rarr;</span>
+      </a>
+      <a href="{{ url_for('recommendations', emotion='All') }}" class="btn btn-glass btn-lg">
+        Explore {{ total_songs }} Songs
+      </a>
+    </div>
+
+    <div class="hero-stats-strip">
+      <div class="mini-stat">
+        <span class="mini-stat-val">6</span>
+        <span class="mini-stat-label">Fuzzy Inputs</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-val">{{ total_rules }}</span>
+        <span class="mini-stat-label">IF-THEN Rules</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-val">7</span>
+        <span class="mini-stat-label">Emotion States</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-val">{{ total_songs }}</span>
+        <span class="mini-stat-label">Curated Tracks</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How Fuzzy Logic Works -->
+<section class="section-block">
+  <div class="section-header">
+    <h2>How Fuzzy Logic Works in This System</h2>
+    <p>Four transparent Soft Computing stages transform subjective feelings into personalized music.</p>
+  </div>
+
+  <div class="pipeline-grid">
+    <article class="glass-card step-card">
+      <div class="step-num">01</div>
+      <h3>Fuzzification</h3>
+      <p>
+        Crisp slider inputs (0–10) for <strong>Happiness, Sadness, Anger, Stress, Energy,</strong>
+        and <strong>Calmness</strong> are mapped into <em>Low</em>, <em>Medium</em>, and <em>High</em>
+        membership degrees using trapezoidal and triangular membership functions.
+      </p>
+    </article>
+
+    <article class="glass-card step-card">
+      <div class="step-num">02</div>
+      <h3>Rule Evaluation</h3>
+      <p>
+        {{ total_rules }} Mamdani fuzzy IF-THEN rules evaluate combinations of active emotional traits
+        using the fuzzy <code>MIN</code> operator to compute each rule's firing strength.
+      </p>
+    </article>
+
+    <article class="glass-card step-card">
+      <div class="step-num">03</div>
+      <h3>Aggregation</h3>
+      <p>
+        All triggered consequent output fuzzy sets (<em>Low</em>, <em>Medium</em>, <em>High</em>
+        Emotion Score) are combined via the <code>MAX</code> operator into a unified fuzzy output shape.
+      </p>
+    </article>
+
+    <article class="glass-card step-card">
+      <div class="step-num">04</div>
+      <h3>Centroid Defuzzification</h3>
+      <p>
+        The Center of Gravity (Centroid) method converts the aggregated curve into a crisp
+        <strong>Emotion Score (0–100)</strong>, classifies your emotional state, and selects matching songs.
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- Sample Core Fuzzy Rules & Emotion Mapping -->
+<section class="section-block two-col-grid">
+  <div class="glass-card">
+    <div class="card-header-row">
+      <h3>Core Mamdani Fuzzy Rules</h3>
+      <span class="pill pill-purple">scikit-fuzzy</span>
+    </div>
+    <ul class="rule-list">
+      {% for rule in core_rules %}
+      <li class="rule-item">
+        <span class="rule-id">{{ rule.id }}</span>
+        <span class="rule-text">{{ rule.label }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="glass-card">
+    <div class="card-header-row">
+      <h3>Emotion-to-Music Mapping</h3>
+      <span class="pill pill-pink">7 Categories</span>
+    </div>
+    <div class="mapping-list">
+      {% for emotion, info in recommendation_map.items() %}
+      <div class="mapping-row">
+        <span class="emotion-chip" style="border-color: {{ emotion_metadata[emotion].color }};">
+          {{ emotion_metadata[emotion].emoji }} {{ emotion }}
+        </span>
+        <span class="mapping-moods">{{ info.moods | join(', ') }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Quick Overview CTA -->
+<section class="section-block">
+  <div class="glass-card cta-banner">
+    <div>
+      <h3>Ready to discover music tuned to your exact state of mind?</h3>
+      <p>Adjust the six emotional sliders and inspect live fuzzy membership curves and rule activations.</p>
+    </div>
+    <div class="cta-actions">
+      <a href="{{ url_for('emotion_input') }}" class="btn btn-primary">Launch Emotion Analyzer</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-glass">View Analytics ({{ stats.total_analyses }})</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

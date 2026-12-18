@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Music Recommendations | MoodPulse{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="page-badge">Step 3 &middot; Personalized Music Discovery</div>
+  <h1>Recommended Songs For You</h1>
+  {% if selected_emotion != "All" and selected_emotion in recommendation_map %}
+    <p>
+      Showing tracks tailored for
+      <span class="emotion-inline-badge" style="border-color: {{ emotion_metadata[selected_emotion].color }};">
+        {{ emotion_metadata[selected_emotion].emoji }} {{ selected_emotion }}
+      </span>
+      &mdash; {{ recommendation_map[selected_emotion].description }}
+    </p>
+  {% else %}
+    <p>Browsing the complete curated library across English, Hindi, Kannada, and Telugu tracks.</p>
+  {% endif %}
+</section>
+
+<!-- Music Filter Controls -->
+<section class="glass-card filter-panel">
+  <form action="{{ url_for('recommendations') }}" method="GET" class="filter-form" id="musicFilterForm">
+    {% if active_analysis %}
+      <input type="hidden" name="analysis_id" value="{{ active_analysis.id }}" />
+    {% endif %}
+
+    <div class="filter-group">
+      <label for="emotionFilter">Emotion Target</label>
+      <select id="emotionFilter" name="emotion" class="filter-select">
+        <option value="All" {% if selected_emotion == "All" %}selected{% endif %}>All Emotions</option>
+        {% for emo in all_emotions %}
+          <option value="{{ emo }}" {% if selected_emotion == emo %}selected{% endif %}>
+            {{ emotion_metadata[emo].emoji }} {{ emo }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="languageFilter">Language</label>
+      <select id="languageFilter" name="language" class="filter-select">
+        <option value="All" {% if selected_language == "All" %}selected{% endif %}>All Languages</option>
+        {% for lang in supported_languages %}
+          <option value="{{ lang }}" {% if selected_language == lang %}selected{% endif %}>{{ lang }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="genreFilter">Genre</label>
+      <select id="genreFilter" name="genre" class="filter-select">
+        <option value="All" {% if selected_genre == "All" %}selected{% endif %}>All Genres</option>
+        {% for gen in supported_genres %}
+          <option value="{{ gen }}" {% if selected_genre == gen %}selected{% endif %}>{{ gen }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="moodFilter">Mood</label>
+      <select id="moodFilter" name="mood" class="filter-select">
+        <option value="All" {% if selected_mood == "All" %}selected{% endif %}>All Moods</option>
+        {% for m in all_moods %}
+          <option value="{{ m }}" {% if selected_mood == m %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">Apply Filters</button>
+      <a href="{{ url_for('recommendations', emotion='All') }}" class="btn btn-glass" id="resetFiltersBtn">Reset</a>
+    </div>
+  </form>
+</section>
+
+<!-- Results Count & Quick Emotion Switch -->
+<div class="results-toolbar">
+  <span class="results-count" id="songsCountLabel">
+    Showing <strong>{{ songs|length }}</strong> matching song{{ '' if songs|length == 1 else 's' }}
+  </span>
+  {% if active_analysis %}
+    <a href="{{ url_for('result', analysis_id=active_analysis.id) }}" class="text-link">
+      &larr; Back to {{ active_analysis.detected_emotion }} Fuzzy Analysis ({{ "%.1f"|format(active_analysis.emotion_score) }}/100)
+    </a>
+  {% endif %}
+</div>
+
+<!-- Song Cards Grid -->
+<section class="songs-grid" id="songsGrid">
+  {% if songs %}
+    {% for song in songs %}
+    <article class="glass-card song-card" data-song-id="{{ song.song_id }}">
+      <div class="song-art">
+        <div class="song-art-disc">
+          <span class="disc-note">&#9835;</span>
+        </div>
+        <span class="song-lang-tag">{{ song.language }}</span>
+      </div>
+
+      <div class="song-body">
+        <h3 class="song-title">{{ song.song_name }}</h3>
+        <p class="song-artist">{{ song.artist }}</p>
+
+        <div class="song-tags">
+          <span class="tag tag-genre">{{ song.genre }}</span>
+          <span class="tag tag-mood">{{ song.mood }}</span>
+        </div>
+      </div>
+
+      <div class="song-footer">
+        <button
+          type="button"
+          class="btn btn-play play-song-btn"
+          data-song-id="{{ song.song_id }}"
+          data-song-name="{{ song.song_name }}"
+          data-artist="{{ song.artist }}"
+          data-mood="{{ song.mood }}"
+          data-url="{{ song.music_url }}"
+        >
+          <span class="play-icon">&#9654;</span>
+          <span class="play-label">Play</span>
+        </button>
+      </div>
+    </article>
+    {% endfor %}
+  {% else %}
+    <div class="glass-card empty-state" style="grid-column: 1 / -1;">
+      <h3>No Songs Match These Exact Filters</h3>
+      <p>Try switching Genre, Language, or Mood back to "All" to widen your playlist.</p>
+      <a href="{{ url_for('recommendations', emotion=selected_emotion) }}" class="btn btn-primary">Show Emotion Matches</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.MoodPulsePlayer) {
+      window.MoodPulsePlayer.bindSongButtons();
+      window.MoodPulsePlayer.bindLiveFilters();
+    }
+  });
+</script>
+{% endblock %}

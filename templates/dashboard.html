@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard | MoodPulse{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="page-badge">SQLite Analytics Overview</div>
+  <h1>Emotion &amp; Music Dashboard</h1>
+  <p>Real-time insights aggregated from your fuzzy logic emotion analyses and music recommendations.</p>
+</section>
+
+<!-- KPI Cards -->
+<section class="kpi-grid">
+  <article class="glass-card kpi-card">
+    <span class="kpi-label">Total Emotion Analyses</span>
+    <div class="kpi-value gradient-text">{{ stats.total_analyses }}</div>
+    <span class="kpi-sub">Saved Mamdani evaluations</span>
+  </article>
+
+  <article class="glass-card kpi-card">
+    <span class="kpi-label">Most Frequent Emotion</span>
+    <div class="kpi-value">
+      {% if stats.most_frequent_emotion in emotion_metadata %}
+        {{ emotion_metadata[stats.most_frequent_emotion].emoji }} {{ stats.most_frequent_emotion }}
+      {% else %}
+        {{ stats.most_frequent_emotion }}
+      {% endif %}
+    </div>
+    <span class="kpi-sub">
+      {% if stats.most_frequent_count > 0 %}
+        Detected {{ stats.most_frequent_count }} time{{ '' if stats.most_frequent_count == 1 else 's' }}
+      {% else %}
+        Run your first analysis
+      {% endif %}
+    </span>
+  </article>
+
+  <article class="glass-card kpi-card">
+    <span class="kpi-label">Total Recommended Songs</span>
+    <div class="kpi-value">{{ stats.total_recommended_songs }}</div>
+    <span class="kpi-sub">Across all sessions</span>
+  </article>
+
+  <article class="glass-card kpi-card">
+    <span class="kpi-label">Average Emotion Score</span>
+    <div class="kpi-value">{{ stats.average_score }}<small>/100</small></div>
+    <span class="kpi-sub">Mean Centroid output</span>
+  </article>
+</section>
+
+{% if stats.total_analyses > 0 %}
+<!-- Charts Row -->
+<section class="two-col-grid section-block">
+  <div class="glass-card">
+    <div class="card-header-row">
+      <h3>Detected Emotion Distribution</h3>
+      <span class="pill pill-purple">Frequency</span>
+    </div>
+    <div id="emotionDistChart" class="svg-chart-box"></div>
+  </div>
+
+  <div class="glass-card">
+    <div class="card-header-row">
+      <h3>Recent Fuzzy Score Trend</h3>
+      <span class="pill pill-pink">0 – 100 Scale</span>
+    </div>
+    <div id="scoreTrendChart" class="svg-chart-box"></div>
+  </div>
+</section>
+
+<!-- Recent Recommendations -->
+<section class="glass-card section-block">
+  <div class="card-header-row">
+    <h3>Recent Recommendations</h3>
+    <a href="{{ url_for('history') }}" class="text-link">View Full History &rarr;</a>
+  </div>
+
+  <div class="recent-rec-list">
+    {% for item in stats.recent_recommendations %}
+    {% set meta = emotion_metadata.get(item.detected_emotion, {"emoji": "🎵", "color": "#8b5cf6"}) %}
+    <div class="recent-rec-row">
+      <div class="recent-rec-left">
+        <span class="emotion-chip" style="border-color: {{ meta.color }};">
+          {{ meta.emoji }} {{ item.detected_emotion }}
+        </span>
+        <div>
+          <div class="recent-rec-score">Score: <strong>{{ "%.1f"|format(item.emotion_score) }}/100</strong></div>
+          <div class="recent-rec-time">{{ item.created_at }}</div>
+        </div>
+      </div>
+
+      <div class="recent-rec-songs">
+        {% for song in item.recommended_songs[:3] %}
+          <span class="mini-song-pill">&#9835; {{ song.song_name }} &middot; {{ song.artist }}</span>
+        {% endfor %}
+        {% if item.recommended_songs|length > 3 %}
+          <span class="mini-song-pill">+{{ item.recommended_songs|length - 3 }} more</span>
+        {% endif %}
+      </div>
+
+      <div class="recent-rec-actions">
+        <a href="{{ url_for('result', analysis_id=item.id) }}" class="btn btn-glass btn-sm">Result</a>
+        <a href="{{ url_for('recommendations', analysis_id=item.id) }}" class="btn btn-primary btn-sm">Listen</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<script id="dashboardData" type="application/json">
+  {{ {
+    "distribution": stats.emotion_distribution,
+    "trend": stats.score_trend,
+    "colors": {
+      "Happy": "#f59e0b",
+      "Sad": "#6366f1",
+      "Angry": "#ef4444",
+      "Stressed": "#f97316",
+      "Relaxed": "#10b981",
+      "Energetic": "#d946ef",
+      "Neutral": "#8b5cf6"
+    }
+  } | tojson }}
+</script>
+{% else %}
+<section class="glass-card empty-state section-block">
+  <h3>No Emotion Analyses Recorded Yet</h3>
+  <p>Run your first fuzzy logic emotion evaluation to populate dashboard charts, statistics, and recommendations.</p>
+  <a href="{{ url_for('emotion_input') }}" class="btn btn-primary btn-lg">Start First Analysis</a>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.MoodPulseCharts) {
+      window.MoodPulseCharts.initDashboardCharts();
+    }
+  });
+</script>
+{% endblock %}

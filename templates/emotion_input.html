@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Emotion Input | MoodPulse Fuzzy Logic{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="page-badge">Step 1 &middot; Emotional Parameter Capture</div>
+  <h1>How Are You Feeling Right Now?</h1>
+  <p>Slide each emotional dimension from <strong>0 (Absent)</strong> to <strong>10 (Intense)</strong>. Our Mamdani Fuzzy Inference System will fuzzify your inputs and recommend matching music.</p>
+</section>
+
+<!-- Quick Mood Presets for Effortless Testing -->
+<section class="presets-bar glass-card">
+  <span class="presets-label">Quick Emotional Presets:</span>
+  <div class="preset-buttons">
+    <button type="button" class="preset-btn" data-preset='{"happiness":9.0,"sadness":1.0,"anger":0.5,"stress":1.0,"energy":8.0,"calmness":6.5}'>😊 Joyful</button>
+    <button type="button" class="preset-btn" data-preset='{"happiness":1.5,"sadness":8.5,"anger":2.0,"stress":4.5,"energy":2.0,"calmness":3.0}'>😢 Melancholic</button>
+    <button type="button" class="preset-btn" data-preset='{"happiness":1.0,"sadness":2.5,"anger":9.0,"stress":7.5,"energy":7.0,"calmness":1.0}'>😠 Frustrated</button>
+    <button type="button" class="preset-btn" data-preset='{"happiness":2.0,"sadness":3.5,"anger":4.0,"stress":9.0,"energy":4.0,"calmness":1.5}'>😰 Overwhelmed</button>
+    <button type="button" class="preset-btn" data-preset='{"happiness":6.0,"sadness":1.0,"anger":0.5,"stress":1.0,"energy":3.5,"calmness":9.0}'>😌 Serene</button>
+    <button type="button" class="preset-btn" data-preset='{"happiness":6.5,"sadness":0.5,"anger":1.0,"stress":2.0,"energy":9.5,"calmness":3.0}'>⚡ Hyped</button>
+    <button type="button" class="preset-btn" data-preset='{"happiness":5.0,"sadness":4.5,"anger":4.0,"stress":4.0,"energy":5.0,"calmness":5.0}'>😐 Balanced</button>
+  </div>
+</section>
+
+<form action="{{ url_for('analyze') }}" method="POST" class="emotion-form" id="emotionForm">
+  <div class="sliders-grid">
+    {% set slider_configs = [
+      ("happiness", "Happiness", "😊", "Joy, positivity, and contentment", "#f59e0b"),
+      ("sadness", "Sadness", "😢", "Low mood, sorrow, or heaviness", "#6366f1"),
+      ("anger", "Anger", "😠", "Irritation, frustration, or intensity", "#ef4444"),
+      ("stress", "Stress", "😰", "Mental pressure, anxiety, or tension", "#f97316"),
+      ("energy", "Energy Level", "⚡", "Physical vitality, drive, and alertness", "#ec4899"),
+      ("calmness", "Calmness", "😌", "Inner peace, stillness, and relaxation", "#10b981")
+    ] %}
+
+    {% for key, label, icon, desc, accent in slider_configs %}
+    <div class="glass-card slider-card">
+      <div class="slider-top">
+        <div class="slider-title-wrap">
+          <span class="slider-icon">{{ icon }}</span>
+          <div>
+            <label for="{{ key }}" class="slider-label">{{ label }}</label>
+            <p class="slider-desc">{{ desc }}</p>
+          </div>
+        </div>
+        <div class="slider-value-badge" style="--accent: {{ accent }};">
+          <span id="{{ key }}Value">{{ values[key] }}</span><small>/10</small>
+        </div>
+      </div>
+
+      <input
+        type="range"
+        id="{{ key }}"
+        name="{{ key }}"
+        min="0"
+        max="10"
+        step="0.5"
+        value="{{ values[key] }}"
+        class="emotion-slider"
+        data-display="{{ key }}Value"
+        data-term-badge="{{ key }}Term"
+        style="--accent: {{ accent }};"
+        required
+      />
+
+      <div class="slider-scale">
+        <span>0 &middot; Low</span>
+        <span class="live-term-badge" id="{{ key }}Term">Medium</span>
+        <span>10 &middot; High</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="form-submit-row">
+    <button type="reset" class="btn btn-glass" id="resetSlidersBtn">Reset Defaults</button>
+    <button type="submit" class="btn btn-primary btn-lg" id="analyzeBtn">
+      <span>Analyze My Emotion</span>
+      <span class="btn-arrow">&rarr;</span>
+    </button>
+  </div>
+</form>
+{% endblock %}

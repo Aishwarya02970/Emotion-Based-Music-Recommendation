@@ -1,0 +1,43 @@
+song_id,song_name,artist,genre,language,mood,music_url
+1,Sunlit Horizon,Elena Vance,Pop,English,Happy,/audio/1
+2,Khushiyon Ki Leher,Aarav Mehta,Pop,Hindi,Upbeat,/audio/2
+3,Belakina Haadu,Nandini Rao,Pop,Kannada,Happy,/audio/3
+4,Ananda Tarangam,Karthik Varma,Pop,Telugu,Upbeat,/audio/4
+5,Golden Days Ahead,The Neon Choir,Rock,English,Happy,/audio/5
+6,Surya Kirana,Rohan Kulkarni,Jazz,Hindi,Upbeat,/audio/6
+7,Quiet Raindrops,Clara Lindqvist,Acoustic,English,Calm,/audio/7
+8,Shaam Ki Khamoshi,Meera Deshmukh,Classical,Hindi,Soothing,/audio/8
+9,Ninna Naguve,Suhas Bhat,Acoustic,Kannada,Calm,/audio/9
+10,Mellani Gaali,Ananya Reddy,Pop,Telugu,Motivational,/audio/10
+11,Rise Above the Mist,Julian Reed,Pop,English,Motivational,/audio/11
+12,Umeed Ka Safar,Kabir Sharma,Instrumental,Hindi,Soothing,/audio/12
+13,Still Water Echoes,Hiroshi Tanaka,Instrumental,English,Instrumental,/audio/13
+14,Raag Yaman Breeze,Pandit Vivek Joshi,Classical,Hindi,Relaxing,/audio/14
+15,Shanti Veena,Vidya Hegde,Classical,Kannada,Instrumental,/audio/15
+16,Prashanthi Ragam,Srinivas Murthy,Instrumental,Telugu,Relaxing,/audio/16
+17,Cedar Wood Strings,Maya Lin,Acoustic,English,Relaxing,/audio/17
+18,Deep Breath Harmony,Vikram Sethi,Instrumental,Hindi,Instrumental,/audio/18
+19,Lotus Pond Dawn,Swami Ananda,Classical,Hindi,Meditation,/audio/19
+20,Whispering Pines,Aria Solis,Instrumental,English,Peaceful,/audio/20
+21,Dhyana Taranga,Prashanth Gowda,Instrumental,Kannada,Meditation,/audio/21
+22,Shanta Sandhya,Lakshmi Devi,Classical,Telugu,Peaceful,/audio/22
+23,Featherlight Clouds,Noah Brooks,Acoustic,English,Soft,/audio/23
+24,Nirmal Aakash,Devika Nair,Acoustic,Hindi,Soft,/audio/24
+25,Velvet Dusk Drift,Marcus Cole,Jazz,English,Ambient,/audio/25
+26,Munjane Manju,Kiran Shetty,Acoustic,Kannada,Ambient,/audio/26
+27,Chandamama Acoustic,Tejaswi Prasad,Acoustic,Telugu,Acoustic,/audio/27
+28,Tea House Reflections,Sora Watanabe,Instrumental,English,Ambient,/audio/28
+29,Nadiya Kinare,Ishaan Verma,Acoustic,Hindi,Acoustic,/audio/29
+30,Midnight Blue Velvet,Ella Fitzgerald Trio,Jazz,English,Ambient,/audio/30
+31,Pulse Overdrive,Volt & Static,Rock,English,Workout,/audio/31
+32,Josh E Jawani,Rhea Kapoor,Pop,Hindi,Dance,/audio/32
+33,Hosa Huchchu,Darshan Nayak,Rock,Kannada,Dance,/audio/33
+34,Ullasam Beats,Siddharth Rao,Pop,Telugu,Workout,/audio/34
+35,Electric Skyline,Nova Drive,Pop,English,Upbeat,/audio/35
+36,Taal Thunder,DJ Rudra,Rock,Hindi,Dance,/audio/36
+37,Gentle Morning Coffee,Oliver Grant,Pop,English,Soft Pop,/audio/37
+38,Halki Si Dhoop,Zoya Khan,Pop,Hindi,Balanced,/audio/38
+39,Tampu Gaali,Chetan Kumar,Acoustic,Kannada,Soft Pop,/audio/39
+40,Sannani Swaram,Harini Iyengar,Jazz,Telugu,Balanced,/audio/40
+41,Paper Lanterns,Lucy Hale,Acoustic,English,Balanced,/audio/41
+42,Saadharan Din,Nikhil Joshi,Jazz,Hindi,Soft Pop,/audio/42

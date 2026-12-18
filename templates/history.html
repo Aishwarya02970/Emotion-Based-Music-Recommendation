@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis History | MoodPulse{% endblock %}
+
+{% block content %}
+<section class="page-header page-header-row">
+  <div>
+    <div class="page-badge">SQLite Persistent Log</div>
+    <h1>Emotion &amp; Recommendation History</h1>
+    <p>Every emotion evaluation, fuzzy score, and recommended playlist is automatically stored locally in SQLite.</p>
+  </div>
+  {% if records %}
+  <form action="{{ url_for('history_clear') }}" method="POST" onsubmit="return confirm('Clear all saved emotion history?');">
+    <button type="submit" class="btn btn-danger-outline">Clear All History</button>
+  </form>
+  {% endif %}
+</section>
+
+{% if records %}
+<section class="history-list">
+  {% for item in records %}
+  {% set meta = emotion_metadata.get(item.detected_emotion, {"emoji": "🎵", "color": "#8b5cf6", "gradient": "linear-gradient(135deg,#8b5cf6,#ec4899)"}) %}
+  <article class="glass-card history-card">
+    <div class="history-card-top">
+      <div class="history-emotion-wrap">
+        <div class="history-emoji" style="background: {{ meta.gradient }};">{{ meta.emoji }}</div>
+        <div>
+          <h3>{{ item.detected_emotion }}</h3>
+          <span class="history-time">{{ item.created_at }}</span>
+        </div>
+      </div>
+
+      <div class="history-score-pill" style="border-color: {{ meta.color }};">
+        Fuzzy Score: <strong>{{ "%.1f"|format(item.emotion_score) }}</strong>/100
+      </div>
+    </div>
+
+    <div class="history-inputs-strip">
+      <span>Happiness: <strong>{{ item.happiness }}</strong></span>
+      <span>Sadness: <strong>{{ item.sadness }}</strong></span>
+      <span>Anger: <strong>{{ item.anger }}</strong></span>
+      <span>Stress: <strong>{{ item.stress }}</strong></span>
+      <span>Energy: <strong>{{ item.energy }}</strong></span>
+      <span>Calmness: <strong>{{ item.calmness }}</strong></span>
+    </div>
+
+    <div class="history-songs-box">
+      <div class="history-songs-label">Recommended Songs ({{ item.recommended_songs|length }}):</div>
+      <div class="history-song-chips">
+        {% for song in item.recommended_songs %}
+          <span class="mini-song-pill">&#9835; {{ song.song_name }} &mdash; {{ song.artist }} ({{ song.mood }})</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="history-card-actions">
+      <a href="{{ url_for('result', analysis_id=item.id) }}" class="btn btn-glass btn-sm">View Fuzzy Analysis</a>
+      <a href="{{ url_for('recommendations', analysis_id=item.id) }}" class="btn btn-primary btn-sm">Open Playlist</a>
+      <form action="{{ url_for('history_delete', analysis_id=item.id) }}" method="POST" class="inline-form">
+        <button type="submit" class="btn btn-danger-outline btn-sm">Delete</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<section class="glass-card empty-state">
+  <h3>Your History Is Empty</h3>
+  <p>Once you analyze your emotional state, your past scores and recommended songs will appear here.</p>
+  <a href="{{ url_for('emotion_input') }}" class="btn btn-primary btn-lg">Analyze My Emotion</a>
+</section>
+{% endif %}
+{% endblock %}

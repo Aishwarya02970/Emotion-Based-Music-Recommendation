@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Fuzzy Result: {{ record.detected_emotion }} | MoodPulse{% endblock %}
+
+{% block content %}
+{% set details = record.fuzzy_details %}
+{% set meta = emotion_metadata[record.detected_emotion] %}
+
+<section class="page-header">
+  <div class="page-badge">Step 2 &middot; Mamdani Fuzzy Inference Result</div>
+  <h1>Emotion Analysis Report</h1>
+  <p>Analyzed on {{ record.created_at }} &middot; Defuzzification Method: <strong>Centroid (Center of Gravity)</strong></p>
+</section>
+
+<!-- Primary Emotion Result Hero Card -->
+<section class="glass-card result-hero" style="--emotion-color: {{ meta.color }};">
+  <div class="result-emotion-badge">
+    <div class="emoji-orb" style="background: {{ meta.gradient }};">
+      <span>{{ meta.emoji }}</span>
+    </div>
+    <div>
+      <span class="result-eyebrow">Detected Emotional State</span>
+      <h2 class="result-emotion-name">{{ record.detected_emotion }}</h2>
+      <p class="result-tagline">{{ meta.tagline }}</p>
+    </div>
+  </div>
+
+  <div class="result-score-box">
+    <div class="score-ring" style="--score-pct: {{ record.emotion_score }}%; --ring-color: {{ meta.color }};">
+      <div class="score-ring-inner">
+        <span class="score-num">{{ "%.1f"|format(record.emotion_score) }}</span>
+        <span class="score-unit">/ 100</span>
+      </div>
+    </div>
+    <div class="score-meta">
+      <span class="score-label">Fuzzy Emotion Score</span>
+      <div class="output-term-pills">
+        {% for term, deg in details.output_memberships.items() %}
+          <span class="term-pill {% if deg > 0 %}active{% endif %}">
+            {{ term|capitalize }}: {{ "%.2f"|format(deg) }}
+          </span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Explanation & Action Buttons -->
+<section class="glass-card explanation-card">
+  <div class="card-header-row">
+    <h3>Why This Emotion Was Detected</h3>
+    <span class="pill pill-blue">Fuzzy Explanation</span>
+  </div>
+  <p class="explanation-text">{{ record.explanation }}</p>
+  <div class="result-actions">
+    <a href="{{ url_for('recommendations', analysis_id=record.id) }}" class="btn btn-primary btn-lg">
+      <span>View Recommended Songs ({{ record.recommended_songs|length }})</span>
+      <span class="btn-arrow">&rarr;</span>
+    </a>
+    <a href="{{ url_for('emotion_input') }}" class="btn btn-glass">Analyze Again</a>
+    <a href="{{ url_for('history') }}" class="btn btn-glass">View History</a>
+  </div>
+</section>
+
+<!-- Selected Inputs + Input Membership Degrees -->
+<section class="two-col-grid section-block">
+  <div class="glass-card">
+    <div class="card-header-row">
+      <h3>Selected Emotional Inputs (0–10)</h3>
+      <span class="pill pill-purple">Crisp Values</span>
+    </div>
+    <div class="input-summary-list">
+      {% set input_pairs = [
+        ("happiness", "Happiness", record.happiness, "#f59e0b"),
+        ("sadness", "Sadness", record.sadness, "#6366f1"),
+        ("anger", "Anger", record.anger, "#ef4444"),
+        ("stress", "Stress", record.stress, "#f97316"),
+        ("energy", "Energy Level", record.energy, "#ec4899"),
+        ("calmness", "Calmness", record.calmness, "#10b981")
+      ] %}
+      {% for key, label, val, col in input_pairs %}
+      <div class="input-bar-row">
+        <div class="input-bar-top">
+          <span>{{ label }}</span>
+          <strong>{{ "%.1f"|format(val) }} / 10</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width: {{ (val / 10.0 * 100)|round(1) }}%; background: {{ col }};"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Fuzzification Membership Degrees -->
+  <div class="glass-card">
+    <div class="card-header-row">
+      <h3>Fuzzification Membership Degrees (&mu;)</h3>
+      <span class="pill pill-pink">Low / Medium / High</span>
+    </div>
+    <div class="membership-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Variable</th>
+            <th>Low</th>
+            <th>Medium</th>
+            <th>High</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for var in input_variables %}
+          {% set m = details.memberships[var] %}
+          <tr>
+            <td class="var-name">{{ var|capitalize }}</td>
+            <td>
+              <span class="mu-badge mu-low {% if m.low >= 0.4 %}mu-strong{% endif %}">{{ "%.2f"|format(m.low) }}</span>
+            </td>
+            <td>
+              <span class="mu-badge mu-med {% if m.medium >= 0.4 %}mu-strong{% endif %}">{{ "%.2f"|format(m.medium) }}</span>
+            </td>
+            <td>
+              <span class="mu-badge mu-high {% if m.high >= 0.4 %}mu-strong{% endif %}">{{ "%.2f"|format(m.high) }}</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive SVG Fuzzy Visualizations -->
+<section class="two-col-grid section-block">
+  <div class="glass-card">
+    <div class="card-header-row">
+      <h3>Input Membership Function Curves</h3>
+      <select id="mfVariableSelect" class="compact-select" aria-label="Select input variable to plot">
+        <option value="happiness">Happiness ({{ record.happiness }})</option>
+        <option value="sadness">Sadness ({{ record.sadness }})</option>
+        <option value="anger">Anger ({{ record.anger }})</option>
+        <option value="stress">Stress ({{ record.stress }})</option>
+        <option value="energy">Energy ({{ record.energy }})</option>
+        <option value="calmness">Calmness ({{ record.calmness }})</option>
+      </select>
+    </div>
+    <p class="chart-caption">Triangular &amp; trapezoidal membership functions on [0, 10] with your input marker.</p>
+    <div id="inputMfChart" class="svg-chart-box"></div>
+  </div>
+
+  <div class="glass-card">
+    <div class="card-header-row">
+      <h3>Mamdani Aggregation &amp; Centroid</h3>
+      <span class="pill pill-purple">Score: {{ "%.1f"|format(record.emotion_score) }}</span>
+    </div>
+    <p class="chart-caption">Shaded aggregated fuzzy output set on [0, 100] and dashed Centroid defuzzification line.</p>
+    <div id="outputCentroidChart" class="svg-chart-box"></div>
+  </div>
+</section>
+
+<!-- Top Activated Fuzzy IF-THEN Rules -->
+<section class="glass-card section-block">
+  <div class="card-header-row">
+    <h3>Activated Fuzzy IF-THEN Rules ({{ details.total_fired_rules }} Fired)</h3>
+    <span class="pill pill-blue">Top Active Rules</span>
+  </div>
+  <div class="fired-rules-list">
+    {% for rule in details.fired_rules %}
+    <div class="fired-rule-item">
+      <div class="fired-rule-head">
+        <span class="rule-id">{{ rule.id }}</span>
+        <span class="fired-rule-text">{{ rule.label }}</span>
+        <span class="fired-strength">Activation: {{ "%.2f"|format(rule.strength) }}</span>
+      </div>
+      <div class="progress-track progress-sm">
+        <div class="progress-fill" style="width: {{ (rule.strength * 100)|round(1) }}%; background: linear-gradient(90deg, #8b5cf6, #ec4899);"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<script id="fuzzyResultData" type="application/json">
+  {{ {
+    "inputs": {
+      "happiness": record.happiness,
+      "sadness": record.sadness,
+      "anger": record.anger,
+      "stress": record.stress,
+      "energy": record.energy,
+      "calmness": record.calmness
+    },
+    "memberships": details.memberships,
+    "aggregated_curve": details.aggregated_curve,
+    "emotion_score": record.emotion_score,
+    "color": meta.color
+  } | tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.MoodPulseCharts) {
+      window.MoodPulseCharts.initResultCharts();
+    }
+  });
+</script>
+{% endblock %}
