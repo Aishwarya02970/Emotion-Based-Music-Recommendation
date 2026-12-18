@@ -1,3 +1,4 @@
+
 # EMOTION-BASED MUSIC RECOMMENDATION SYSTEM USING FUZZY LOGIC
 
 A complete, responsive, full-stack Soft Computing web application built with **Python Flask**, **scikit-fuzzy (`skfuzzy`)**, **SQLite**, and modern **HTML5 / CSS3 / JavaScript** that analyzes human emotions using a **Mamdani Fuzzy Inference System** and recommends personalized music with built-in playable audio previews.
@@ -240,3 +241,5 @@ emotion_music_recommendation/
   - Detected Emotion: **Stressed 😰**
   - Recommended Music: *Meditation / Peaceful / Soft* tracks (e.g., *Lotus Pond Dawn*, *Whispering Pines*, *Dhyana Taranga*).
 - **Database & Dashboard:** Every submitted analysis is automatically recorded in `emotion_music.db` and immediately reflected on `/history` and `/dashboard`.
+
+
